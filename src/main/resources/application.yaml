@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: liquibase-rnd
+
+  # ==================== DATABASE CONFIG ====================
+  datasource:
+    url: jdbc:mysql://localhost:3306/liquibase_rnd?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 4554
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # ==================== JPA & HIBERNATE ====================
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+  # ==================== LIQUIBASE CONFIG ====================
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    # Runtime context filter
+    # Only changesets matching this context will run.
+    # Example changeset: context="dev"
+    contexts: dev
+    # Runtime label filter
+    # Only changesets matching this label will run.
+    # Example changeset: labels="customer-module"
+    label-filter: customer-module

@@ -1,0 +1,107 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20260526-0001" author="NEEL_JOSHI" context="dev" labels="customer-module">
+
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists tableName="customers"/>
+            </not>
+        </preConditions>
+
+        <comment>
+            Scope: Customer Onboarding Module
+            Purpose: Create customer table to store user profile data
+            Impact: New table, no existing data affected
+            Rollback: Safe - drop table
+        </comment>
+
+        <createTable tableName="customers" remarks="Stores customer profile and contact information">
+
+            <column name="id"
+                    type="BIGINT"
+                    autoIncrement="true"
+                    remarks="Primary key of the customer record">
+                <constraints primaryKey="true"
+                             primaryKeyName="pk_customers"
+                             nullable="false"/>
+            </column>
+
+            <column name="first_name"
+                    type="VARCHAR(100)"
+                    remarks="Customer first name">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="last_name"
+                    type="VARCHAR(100)"
+                    remarks="Customer last name">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="email"
+                    type="VARCHAR(150)"
+                    remarks="Customer unique email address">
+                <constraints nullable="false"
+                             unique="true"
+                             uniqueConstraintName="uk_customers_email"/>
+            </column>
+
+            <column name="phone_number"
+                    type="VARCHAR(15)"
+                    remarks="Customer contact phone number"/>
+
+            <column name="address"
+                    type="VARCHAR(250)"
+                    remarks="Customer address"/>
+
+            <column name="active"
+                    type="TINYINT(1)"
+                    defaultValueNumeric="1"
+                    remarks="Indicates whether the customer record is active">
+                <constraints nullable="false"/>
+            </column>
+
+        </createTable>
+
+        <rollback>
+            <dropTable tableName="customers"/>
+        </rollback>
+
+    </changeSet>
+
+    <changeSet id="20260526-0002" author="NEEL_JOSHI" context="dev" labels="customer-module">
+
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <and>
+                <tableExists tableName="customers"/>
+                <not>
+                    <columnExists tableName="customers" columnName="middle_name"/>
+                </not>
+            </and>
+        </preConditions>
+
+        <comment>
+            Scope: Customer Onboarding Module
+            Purpose: Add middle name column in customers table
+            Impact: Adds nullable column, no existing data affected
+            Rollback: Safe - drop middle_name column
+        </comment>
+
+        <addColumn tableName="customers">
+            <column name="middle_name"
+                    type="VARCHAR(100)"
+                    remarks="Customer middle name"/>
+        </addColumn>
+
+        <rollback>
+            <dropColumn tableName="customers" columnName="middle_name"/>
+        </rollback>
+
+    </changeSet>
+
+</databaseChangeLog>
